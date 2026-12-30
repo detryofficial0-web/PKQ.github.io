@@ -916,8 +916,33 @@ if(u.startsWith('/api/data')){await antre;await tarik()}
 gagal=null;const r=await apiLama(u,b);await antre;if(gagal)throw{error:'Gagal menyimpan: '+gagal};return r
 }catch(e){if(e.error)throw e;toast('Supabase: '+e.message);throw{error:e.message}}}
 pulih=()=>toast('Pulihkan cadangan dinonaktifkan saat terhubung ke Supabase')
+/* lupa dan ubah sandi */
+const dialogSandi=()=>{if($('#gantiSandi'))return
+document.body.insertAdjacentHTML('beforeend','<div id="gantiSandi" class="np"><form class="c"><h2>Sandi baru</h2><input type="password" name="s1" placeholder="Sandi baru (minimal 8 karakter)" minlength="8" required autocomplete="new-password"><input type="password" name="s2" placeholder="Ulangi sandi baru" minlength="8" required autocomplete="new-password"><button>Simpan sandi</button> <button type="button" id="batalSandi">Batal</button></form></div>')
+const d=$('#gantiSandi'),f=d.querySelector('form');$('#batalSandi').onclick=()=>d.remove()
+f.onsubmit=async e=>{e.preventDefault();const a=f.elements.s1.value;if(a!==f.elements.s2.value)return toast('Kedua sandi tidak sama')
+const{error}=await sb.auth.updateUser({password:a});if(error)return toast('Gagal mengubah sandi: '+error.message);d.remove();toast('Sandi berhasil diubah')}}
+if(/error_code=/.test(location.hash))toast('Tautan reset tidak berlaku atau kedaluwarsa. Minta tautan baru.')
+sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY')setTimeout(dialogSandi)})
+const masukAwan=login;login=x=>{masukAwan(x);const f=$('form.login');if(!f||$('#lupa'))return
+f.insertAdjacentHTML('beforeend','<button type="button" id="lupa">Lupa sandi?</button>')
+$('#lupa').onclick=async()=>{const u=$('[name=username]'),email=u.value.trim()
+if(!email||!u.checkValidity()){u.focus();return toast('Isi email Anda dulu, lalu tekan Lupa sandi')}
+if(!location.protocol.startsWith('http'))return toast('Reset lewat email perlu aplikasi yang sudah di-hosting. Hubungi admin.')
+const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname})
+toast(error?'Gagal mengirim: '+error.message:'Jika email terdaftar, tautan reset sudah dikirim')}}
+const gambarAwan=draw;draw=()=>{gambarAwan();const a=$('main .alat');if(!a)return;a.insertAdjacentHTML('beforeend',' <button type="button" id="ubahSandi">Ubah sandi</button>');$('#ubahSandi').onclick=dialogSandi}
 ;(async()=>{try{const{data}=await sb.auth.getSession();if(data.session)await profil(data.session.user)}catch(e){toast(e.message)}load()})()
 })()
+</script>
+<style>.mata{position:relative;display:block;width:100%}.mata input{width:100%;box-sizing:border-box;padding-right:48px!important}.mata button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px!important;min-width:0;margin:0!important;padding:4px!important;background:none!important;border:0!important;box-shadow:none!important;font-size:20px;cursor:pointer}
+#gantiSandi{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px}#gantiSandi form{display:grid;gap:10px;width:100%;max-width:360px}</style>
+<script>
+/* lambang mata pada semua kolom sandi */
+;(()=>{const pasang=()=>document.querySelectorAll('input[type=password]:not([data-mata])').forEach(i=>{i.dataset.mata=1
+const w=document.createElement('span'),b=document.createElement('button');w.className='mata';i.replaceWith(w);b.type='button';b.textContent='👁️';b.setAttribute('aria-label','Tampilkan sandi')
+b.onclick=()=>{const lihat=i.type=='password';i.type=lihat?'text':'password';b.textContent=lihat?'🙈':'👁️';b.setAttribute('aria-label',lihat?'Sembunyikan sandi':'Tampilkan sandi')};w.append(i,b)})
+new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});pasang()})()
 </script>
 <!--
 -- SIM Santri PKQ: jalankan sekali di Supabase > SQL Editor
